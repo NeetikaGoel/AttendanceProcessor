@@ -1,0 +1,27 @@
+# python cache files (don't want these in git)
+__pycache__/
+*.pyc
+
+# pytest cache
+.pytest_cache/
+
+# virtual environments
+venv/
+env/
+
+# system files that appear randomly
+.DS_Store
+Thumbs.db
+
+# IDE/editor folders
+.vscode/
+.idea/
+
+# docker build leftovers
+*.tar
+*.img
+
+# generated outputs. uncomment if you don't want them in git
+# daily_attendance_reports/
+# final_summary.csv
+

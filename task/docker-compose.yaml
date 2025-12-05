@@ -1,0 +1,10 @@
+version: "3.8"
+
+services:
+  task:
+    build: .
+    volumes:
+      - .:/task
+    working_dir: /task
+    tty: true
+

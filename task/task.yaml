@@ -1,0 +1,58 @@
+id: attendance-processor
+name: Attendance Aggregation and Validation Processing
+
+description: |
+  This task defines a Command-Line Workflow for aggregating Student Attendance
+  Data across multiple CSV files and validating it against a Master Database of Students containing their roll numbers and full names.
+  The workflow simulates a Real-World data-cleaning pipeline, where attendance
+  exported from different days may contain inconsistencies, unexpected names,
+  formatting variations or duplicates.
+
+  The tool is expected to:
+    • Load the Master Database file
+    • Parse multiple attendance CSVs from a directory
+    • Normalize name formatting
+    • Filter out entries not present in the master database
+    • Detect missing students for each day
+    • Generate a aggregated and validated attendance summary
+
+  The multi-step structure deliberately evaluates an LLM's ability to follow a
+  sequence of CLI operations, handle file interactions and correctly aggregate
+  structured data across several processing stages.
+
+steps:
+  - id: load_master_db
+    description: |
+      Read and Normalize the Master Database CSV containing roll numbers and student names. Ensure consistent formatting for down-stream comparison.
+
+  - id: parse_attendance_files
+    description: |
+      Read all attendance CSV files from the provided directory. Standardize name formatting, remove duplicates and retain only entries that appear in the Master Database.
+
+  - id: build_daily_reports
+    description: |
+      For each attendance file, generate a validated list of present and absent students based on the master database.
+
+  - id: generate_final_summary
+    description: |
+      Produce a consolidated attendance summary CSV combining results across all days and giving attendance percentage of each student at end of desired time-line.
+
+inputs:
+  - name: master_db_students
+    type: file
+    required: true
+    description: "CSV file containing roll numbers and student names."
+
+  - name: attendance
+    type: directory
+    required: true
+    description: "Directory containing multiple attendance CSV files."
+
+output:
+  files:
+    - "final_summary.csv"
+    - "daily_attendance_reports/"
+
+execution:
+  entrypoint: ["python3", "solution.py"]
+
