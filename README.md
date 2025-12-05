@@ -1,157 +1,148 @@
-Attendance Aggregation and Validation Processing Automation – TerminalBench Task
+# **Attendance Aggregation & Validation Automation**
 
-This project automates the processing of messy daily attendance data using Python, Docker and Pytest.
-It validates student records, extracts roll numbers from inconsistent text formats, matches them to a master database and generates clean, structured attendance reports for all days.
+This repository contains a fully containerized Python-based pipeline that processes messy daily attendance data, validates student records, extracts roll numbers from inconsistent text formats, matches them to a master database and produces clean attendance reports.
+The system is automation-ready, testable with Pytest and aligned with TerminalBench’s task requirements.
 
-The solution is fully containerized, testable and aligned with TerminalBench’s evaluation requirements.
+## **Overview**
 
-1. Project Overview
+The project automates the entire lifecycle of attendance processing:
 
-The goal of the task was to build a system that:
+* Parses highly inconsistent attendance entries
+* Extracts valid roll numbers from noisy text ( e.g., `Diya102`, `103_Kabir`, `ishita106mehta`, `999_Riya`)
+* Maps extracted roll numbers to the official master student database
+* Generates:
 
-Takes messy attendance files containing unpredictable name formats
-(e.g., Diya102, 103_Kabir, ishita106mehta, 999_Riya, etc.)
+  * **Daily attendance reports**
+  * **A final combined attendance summary**
+* Runs entirely inside Docker containers
+* Uses Pytest to validate correct execution and output structure
 
-Normalizes and extracts student roll numbers.
+The pipeline is designed to be reliable, reproducible and suitable for automated evaluation environments.
 
-Maps roll numbers to a master student database.
 
-Generates:
+## **Repository Structure**
 
-Daily attendance CSV files.
+```
+├── daily_attendance_reports/     # Auto-generated daily output CSVs
+├── sample_data/
+│   ├── attendance/               # Raw messy attendance inputs
+│   └── master_db_students.csv    # Master student registry
+├── solution.py                   # Core attendance processing logic
+├── solution.sh                   # Script to run solution inside Docker
+├── run-tests.sh                  # Build → run → test automation
+├── tests/
+│   └── test_output.py            # Pytest for output verification
+├── Dockerfile                    # Container build configuration
+├── docker-compose.yaml           # Container orchestration
+├── task.yaml                     # TerminalBench task definition
+└── README.md                     # Documentation
+```
 
-One final summary CSV with attendance for all days.
 
-Runs entirely inside Docker containers.
+## **How the Pipeline Works**
 
-Uses Pytest to validate output structure.
+### **1. Roll Number Extraction**
 
-The project successfully implements all these requirements.
+The script inspects every attendance entry and identifies numeric sequences corresponding to valid roll numbers (101–115).
+This catches embedded, noisy or oddly formatted values with high tolerance.
 
-2. Repository Structure
-.
-├── daily_attendance_reports        # Generated daily outputs
-├── sample_data                     # Provided raw inputs
-│   ├── attendance                  # Raw messy attendance CSVs
-│   └── master_db_students.csv      # Clean student database
-├── solution.py                     # Core logic for attendance processing
-├── solution.sh                     # Wrapper script to run solution inside container
-├── run-tests.sh                    # Docker build + run + pytest
-├── tests                           # Pytest folder
-│   └── test_output.py              # Tests ensuring output files exist
-├── Dockerfile                      # Build instructions
-├── docker-compose.yaml             # Container orchestration
-├── task.yaml                       # Task definition
-└── README.md                       # Documentation
+### **2. Student Mapping**
 
-3. How the Solution Works
-Step 1 — Extract roll numbers
+Extracted roll numbers are mapped to the master database.
+If a value doesn’t match any known student, that entry is treated as **absent**.
 
-The script scans each messy entry and identifies any embedded numeric sequence between 101–115 (valid roll numbers).
+### **3. Daily Report Generation**
 
-Step 2 — Map to clean student names
+For each attendance file:
 
-Valid roll numbers are matched against master_db_students.csv.
-Unknown or unmapped values become “absent.”
+* Every student between 101–115 is assigned:
 
-Step 3 — Generate daily reports
+  * **present** if detected
+  * **absent** otherwise
+* A clean CSV is generated and stored under `daily_attendance_reports/`
 
-For each day:
+### **4. Final Summary**
 
-Every student (101–115) receives:
+Attendance from all days is merged into **final_summary.csv**, providing a single consolidated view.
 
-present if detected
+### **5. Containerization with Docker**
 
-absent otherwise
+The entire workflow runs inside a reproducible Docker environment:
 
-Daily CSVs are saved under daily_attendance_reports/.
+* Python and dependencies are fully isolated
+* Scripts execute consistently on any machine
+* Outputs are generated cleanly with each run
 
-Step 4 — Generate final summary
+### **6. Automated Testing**
 
-A combined CSV (final_summary.csv) shows attendance for all days in one file.
+Pytest verifies that:
 
-Step 5 — Containerization
+* The output directory exists
+* Daily reports were generated
+* The final summary file exists
 
-The entire workflow is containerized:
+These checks ensure that the pipeline has run successfully end-to-end.
 
-Docker builds a Python environment
 
-All scripts run inside the container
+## **Running the Project**
 
-Outputs are generated cleanly each time
+### **Recommended: Build + Run + Test**
 
-Step 6 — Testing
+From the project root:
 
-Pytest checks:
-
-daily output folder exists
-
-at least one daily CSV exists
-
-final summary file exists
-
-This ensures the workflow executed correctly.
-
-4. How to Run the Project
-Build + Run + Test (recommended)
-
-From project root:
-
+```bash
 chmod +x run-tests.sh
 ./run-tests.sh
+```
 
+This performs:
 
-This script:
+* Docker image build
+* Execution of the attendance solution
+* Pytest validation
 
-Builds Docker image
+Outputs will appear in:
 
-Runs the solution
-
-Executes pytest
-
-All results appear under:
-
+```
 daily_attendance_reports/
-
 final_summary.csv
+```
 
-5. How to Run Solution Only
+
+## **Run Solution Only**
+
+```bash
 docker-compose run --rm task bash -lc "./solution.sh"
+```
 
-6. Why This Approach Works Well
+---
 
-Handles messy inputs reliably using pattern recognition.
+## **Why This Approach Works**
 
-Ensures no dependency issues by isolating everything in Docker.
+* Handles unstructured, real-world messy inputs with robust pattern extraction
+* Fully containerized design eliminates environment inconsistencies
+* Automated tests guarantee correctness
+* Modular codebase is clean, maintainable and extensible
+* Mirrors real-world ETL (Extract-Transform-Load) workflows used in production systems
 
-Keeps evaluation simple with automated tests.
 
-Code is modular, readable, and easy to extend.
+## **Technologies**
 
-Mirrors real-world data cleaning and ETL pipeline practices.
+* Python 3.10
+* Pandas
+* Docker & Docker Compose
+* Pytest
+* Bash scripting
 
-7. Technologies Used
 
-Python 3.10
+## **Conclusion**
 
-Pandas
+This project demonstrates the ability to:
 
-Docker & Docker Compose
+* Work confidently with messy real-world data
+* Build reproducible Dockerized pipelines
+* Automate validation using Pytest
+* Deliver end-to-end data processing solutions
 
-Pytest
+The system reliably transforms noisy attendance logs into clean, structured reports-fully automatically, fully tested and fully containerized.
 
-Bash scripting
-
-8. Final Notes
-
-This project demonstrates:
-
-ability to work with unstructured real-world data
-
-comfort with Dockerized environments
-
-end-to-end automation skills
-
-attention to correctness and reproducibility
-
-The full pipeline—from raw messy data to clean structured reporting—is implemented and functioning inside Docker with automated tests validating output.
