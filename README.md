@@ -115,7 +115,6 @@ final_summary.csv
 docker-compose run --rm task bash -lc "./solution.sh"
 ```
 
----
 
 ## **Why This Approach Works**
 
